@@ -1,0 +1,1 @@
+candidate_id,fan_pressure_ratio,bypass_ratio,air_mass_flow_kg_s,bare_net_thrust_n,specific_thrust_m_s,bare_tsfc_kg_n_s,bare_tsfc_g_s_kn,fuel_mass_flow_kg_s,mach,ambient_temperature_k,flight_velocity_m_s,required_effective_thrust_n,drag_constant
