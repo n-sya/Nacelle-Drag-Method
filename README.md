@@ -2,9 +2,6 @@
 
 ### Overview
 
-Aircraft Engine Technology Coursework Task 1.5, Imperial College London.
-Developed by Nawal Alisya Mohd Sofiyuddin.
-
 The calculator estimates equivalent nacelle drag, the resulting performance
 penalty and the engine scaling required for a specified effective cruise thrust.
 Use the desktop interface for individual cases and datasets, or import the
