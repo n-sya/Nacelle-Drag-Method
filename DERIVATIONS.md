@@ -2,7 +2,7 @@
 
 *Mathematical Derivations and Computational Methodology*
 
-Aircraft Engine Technology | Task 1.5 — Nawal Alisya Mohd Sofiyuddin — Imperial College London
+Aircraft Engine Technology | Task 1.5
 Revision 0.2 — December 2026 (14 December 2026)
 
 > **Purpose of this file.** Machine-readable equivalent of `DERIVATIONS.tex` / `DERIVATIONS.pdf` (revision 0.2) for software development with Codex. Equation numbers in parentheses, e.g. (3.4), are identical to those in the PDF. This is internal documentation, not the final coursework submission. **No Python code exists yet**; the software, tests, GUI and repository described here are *proposed*. All numerical values are textbook reference cases or analytical parametric studies, not results for the group's engine. Codex must implement only the equations in this file and must not resolve the outstanding modelling decisions in §8.
