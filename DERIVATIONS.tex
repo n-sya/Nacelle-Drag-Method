@@ -1,0 +1,643 @@
+\documentclass[11pt,a4paper]{article}
+
+%% ---------- Page layout ----------
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[utf8]{inputenc}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage[british]{babel}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt plus 1pt}
+\setlength{\abovedisplayskip}{5pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{5pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{4pt plus 1pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+%% ---------- Mathematics and units ----------
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{per-mode=symbol,detect-weight=true,detect-family=true,round-mode=none}
+
+%% ---------- Tables, lists, graphics ----------
+\usepackage{booktabs,array,longtable}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{xcolor}
+\definecolor{navy}{RGB}{0,32,96}
+\definecolor{lossred}{RGB}{140,30,30}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=navy},labelsep=period,skip=4pt}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{multicol}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\small}
+\renewcommand{\cftsecpagefont}{\small}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{1pt}
+\setlength{\cftsecindent}{0pt}
+\setlength{\cftsecnumwidth}{1.4em}
+\renewcommand{\cfttoctitlefont}{\bfseries\color{navy}}
+\setlength{\cftbeforetoctitleskip}{0pt}\setlength{\cftaftertoctitleskip}{2pt}
+\usepackage{url}
+\urlstyle{tt}
+
+%% ---------- Hyperlinks and cross-references ----------
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,
+            pdftitle={Nacelle Drag Method for Turbofan Engine Optimisation},
+            pdfauthor={Nawal Alisya Mohd Sofiyuddin},
+            pdfsubject={AET Task 1.5}]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+\crefname{equation}{equation}{equations}
+\Crefname{equation}{Equation}{Equations}
+\crefname{table}{Table}{Tables}
+\crefname{figure}{Figure}{Figures}
+
+%% ---------- Headings ----------
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{navy}}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt}{3pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 2pt}{2pt}
+\numberwithin{equation}{section}
+
+%% ---------- Header and footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{navy}Nacelle Drag Method}
+\fancyhead[R]{\small\color{navy}\nouppercase{\leftmark}}
+\fancyfoot[L]{\small 14 December 2026}
+\fancyfoot[R]{\small Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{navy}\leaders\hrule height \headrulewidth\hfill}}
+
+%% ---------- Macros ----------
+\DeclareRobustCommand{\code}[1]{\path{#1}}
+\newcommand{\sfcunit}{\ensuremath{\mathrm{g/(s\,kN)}}}
+\newcommand{\Dnac}{D_{\mathrm{nac}}}
+\newcommand{\ma}{\dot m_a}
+\newcommand{\Vinf}{V_\infty}
+\newcommand{\FNb}{F_{N,\mathrm{bare}}}
+\newcommand{\FNe}{F_{N,\mathrm{eff}}}
+\newcommand{\FNr}{F_{N,\mathrm{req}}}
+\newcommand{\Xeff}{X_{\mathrm{eff}}}
+\newcommand{\TSFCb}{\mathit{TSFC}_{\mathrm{bare}}}
+\newcommand{\TSFCe}{\mathit{TSFC}_{\mathrm{eff}}}
+\newcommand{\FPR}{\mathit{FPR}}
+\newcommand{\BPR}{\mathit{BPR}}
+\newcommand{\OPR}{\mathit{OPR}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\hdr}[1]{\textbf{\color{navy}#1}}
+
+%% ---------- Plot and diagram styles ----------
+\pgfplotsset{
+  vp/.style={width=0.84\linewidth,height=5.0cm,grid=major,grid style={gray!25},
+    legend style={font=\scriptsize,draw=gray!60,fill=white,fill opacity=0.9,text opacity=1},
+    tick label style={font=\scriptsize},label style={font=\footnotesize},
+    xmin=1.37,xmax=1.63,xtick={1.4,1.5,1.6},every axis plot/.append style={thick}},
+}
+\tikzset{
+  n/.style={rectangle,draw=navy,thick,rounded corners=2pt,fill=navy!5,text width=2.9cm,align=center,minimum height=1.0cm,font=\footnotesize},
+  dec/.style={diamond,aspect=2.2,draw=navy,thick,fill=white,text width=2.1cm,align=center,inner sep=0pt,font=\scriptsize},
+  arr/.style={-{Stealth[length=2.4mm]},thick,navy},
+}
+
+\begin{document}
+
+%% =================== TITLE BLOCK ===================
+\begin{center}
+\noindent{\color{navy}\rule{\textwidth}{1pt}}\\[6pt]
+{\Large\bfseries\color{navy}Nacelle Drag Method for Turbofan Engine Optimisation}\\[3pt]
+{\large\itshape Mathematical Derivations and Computational Methodology}\\[4pt]
+{\color{navy}\rule{\textwidth}{1pt}}\\[4pt]
+Aircraft Engine Technology $|$ Task 1.5\\
+Nawal Alisya Mohd Sofiyuddin\\
+Imperial College London\\
+Revision 0.2 --- December 2026
+\end{center}
+\vspace{-2pt}
+\setcounter{tocdepth}{1}
+\begin{multicols}{2}
+\tableofcontents
+\end{multicols}
+\thispagestyle{fancy}
+
+%% =================== 1 INTRODUCTION ===================
+\section{Introduction and scope}
+The Aircraft Engine Technology (AET) coursework (Task~1) requires an engine cycle design in which fan pressure ratio ($\FPR$) is the independent variable and the optimum $\FPR$ accounts for nacelle drag \cite{cw1,brief}. Task~1.5 develops, justifies and verifies a preliminary nacelle drag method, following Cumpsty and Heyes, Chapter~7, Section~7.6 \cite{cumpsty}, for use in the group's GasTurb-based optimisation. The method gives nacelle drag, effective thrust, effective specific thrust, effective thrust-specific fuel consumption (TSFC), and the air and fuel mass flow required for a specified effective thrust.
+
+This is internal technical documentation and a mathematical specification for a future Python implementation; it is not the final coursework submission. The scope is the preliminary cruise design point. Nacelle geometry, CFD, aircraft--nacelle interference, structural design and engine weight optimisation are outside scope (\cref{sec:assump}). All numerical values are textbook reference cases or analytical parametric studies, not results for the group's engine, and the software described is \emph{proposed}, not implemented. Equations attributed to Cumpsty are identified in the text; derivations and assumptions developed for this project are stated as such.
+
+\begin{table}[H]
+\centering
+\caption{Outputs of Task 1.5 and the later tasks they inform. Inputs are required from 1.2 (aircraft), 1.3 (constraints), 1.4 (loss assumptions) and 1.7 (required thrust).}
+\label{tab:outputs}
+\small
+\begin{tabular}{@{}L{8.4cm}L{6.6cm}@{}}
+\toprule
+\hdr{Output of Task 1.5} & \hdr{Informs}\\
+\midrule
+$\Dnac$, $\FNe$, $\phi$ (\cref{eq:dnac,eq:fneff,eq:phi}) & 1.8 engine model\\
+$\Xeff$, $\TSFCe$ (\cref{eq:xeff,eq:tsfceff}) & 1.9 design-point optimisation\\
+$\dot m_{a,\mathrm{req}}$, $\dot m_{f,\mathrm{req}}$, $d_{\mathrm{corr}}/d_{\mathrm{bare}}$ (\cref{eq:mreq,eq:mfreq,eq:dratio}) & 1.10 mass flow and fan diameter\\
+Applicability limits of the cruise correction (\cref{sec:gt}) & 1.11 take-off, 1.12 top-of-climb\\
+Sensitivity cases for $k$ (\cref{sec:sens}) & 1.13 sensitivity and trade-offs\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% =================== 2 NOMENCLATURE ===================
+\needspace{9.5cm}
+\section{Nomenclature}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}L{1.5cm}L{3.55cm}L{1.5cm}@{\hspace{3mm}}L{1.6cm}L{3.5cm}L{1.5cm}@{}}
+\toprule
+\hdr{Symbol} & \hdr{Definition} & \hdr{Unit} & \hdr{Symbol} & \hdr{Definition} & \hdr{Unit}\\
+\midrule\endfirsthead
+\toprule
+\hdr{Symbol} & \hdr{Definition} & \hdr{Unit} & \hdr{Symbol} & \hdr{Definition} & \hdr{Unit}\\
+\midrule\endhead
+\bottomrule\endlastfoot
+$\Dnac$ & Nacelle drag and loss force & N & $F_{N,\mathrm{bare}}$ & Bare net thrust & N\\
+$A_w$ & Nacelle wetted area & m$^2$ & $\FNe$ & Effective net thrust & N\\
+$A_{\mathrm{capture}}$ & Freestream capture area & m$^2$ & $\FNr$ & Required effective thrust & N\\
+$A_{\mathrm{annulus}}$ & Fan annulus area & m$^2$ & $F_{N,\mathrm{bare,req}}$ & Bare thrust for $\FNr$ & N\\
+$d,\ d_h$ & Fan tip, hub diameter & m & $X$ & Bare specific thrust & m/s\\
+$\nu$ & Hub-to-tip ratio $d_h/d$ & -- & $\Xeff$ & Effective specific thrust & m/s\\
+$\rho_\infty$ & Freestream density & kg/m$^3$ & $\phi$ & Effective/bare thrust ratio & --\\
+$\rho_2,\ V_2$ & Fan-face density, velocity & kg/m$^3$, m/s & $\delta_F$ & Fractional thrust penalty & --\\
+$\Vinf,\ M_\infty$ & Flight velocity, Mach no. & m/s, -- & $\TSFCb$ & Bare TSFC & kg/(N$\cdot$s)\\
+$T_\infty,\ a_\infty$ & Ambient $T$, sound speed & K, m/s & $\TSFCe$ & Effective TSFC & kg/(N$\cdot$s)\\
+$\gamma,\ R$ & Heat-capacity ratio, gas const. & --, J/(kg$\cdot$K) & $V_{jc},\ V_{jb}$ & Core, bypass jet velocity & m/s\\
+$q_\infty$ & Dynamic pressure & Pa & $\FPR$ & Fan pressure ratio $p_{013}/p_{02}$ & --\\
+$C_{D,w}$ & Equivalent drag coeff.\ ($A_w$) & -- & $\BPR$ & Bypass ratio $\dot m_b/\dot m_c$ & --\\
+$\lambda$ & Wetted/capture area factor & -- & $\OPR$ & Overall pressure ratio & --\\
+$k$ & Empirical nacelle drag const. & -- & $N_e$ & Number of engines & --\\
+$\ma$ & Total inlet air mass flow & kg/s & $W,\ L/D$ & Weight, lift-to-drag ratio & N, --\\
+$\dot m_c,\dot m_b,\dot m_f$ & Core, bypass air; fuel & kg/s & \multicolumn{3}{l}{\scriptsize $\ma=\dot m_c+\dot m_b=\dot m_c(1+\BPR)$}\\
+\end{longtable}
+\addtocounter{table}{-1}
+\normalsize
+\setlength{\tabcolsep}{6pt}
+
+%% =================== 3 METHODOLOGY ===================
+\section{Mathematical methodology}
+\label{sec:method}
+Reducing fan pressure ratio generally improves propulsive efficiency but decreases specific thrust. Consequently, a greater air mass flow and a larger fan diameter are required to deliver the same net thrust. The associated increase in nacelle size introduces an aerodynamic drag penalty, partially offsetting the improvement in bare engine fuel consumption; the net outcome depends on the cycle, architecture and constraints. The nacelle drag correction is therefore introduced to enable a more representative comparison of candidate engine designs.
+
+\subsection{Nacelle drag derivation}
+Aircraft Mach number is $M_\infty=\Vinf/a_\infty$ with $a_\infty=\sqrt{\gamma R T_\infty}$ for a calorically perfect gas, so
+\begin{equation}
+  \boxed{\Vinf=M_\infty\sqrt{\gamma R T_\infty}}
+  \label{eq:vinf}
+\end{equation}
+with $\gamma=1.4$ and $R=\SI{287.05}{\joule\per\kilo\gram\per\kelvin}$. $T_\infty$ follows from the specified altitude and atmosphere model; the cruise Mach number and altitude come from Task~1.2 and are not adopted from the textbook.
+
+Start from the conventional drag equation $D=q_\infty C_D A_{\mathrm{ref}}$, $q_\infty=\tfrac12\rho_\infty\Vinf^2$. In wetted-area form,
+\begin{equation}
+  \Dnac=\tfrac12\rho_\infty\Vinf^2\,C_{D,w}\,A_w .
+  \label{eq:dconv}
+\end{equation}
+For a fixed nacelle style and flight Mach number Cumpsty assumes $\Dnac\propto A_w\rho_\infty\Vinf^2$ \cite{cumpsty}. Because $\Dnac$ lumps external drag, intake losses and bypass duct losses, $C_{D,w}$ is an \emph{equivalent} coefficient, and $\Dnac$ must not be read as purely external drag.
+
+\emph{Scaling (supplementary derivation).} For geometrically similar nacelles $A_w\propto A_{\mathrm{fan}}=\pi d^2/4$. Mass conservation on the freestream capture streamtube gives $A_{\mathrm{capture}}=\ma/(\rho_\infty\Vinf)$, and with $A_{\mathrm{fan}}\propto A_{\mathrm{capture}}$ and a dimensionless factor $\lambda$,
+\begin{equation}
+  A_w=\lambda\,\frac{\ma}{\rho_\infty\Vinf}.
+  \label{eq:aw}
+\end{equation}
+The capture area is \emph{distinct} from the physical fan annulus area, because density and axial velocity change through the intake; \cref{eq:aw} is a scaling relation, not fan-face mass conservation (see \cref{sec:pen}). Substituting \cref{eq:aw} into \cref{eq:dconv}, the density cancels:
+\begin{equation}
+  \Dnac=\tfrac12\rho_\infty\Vinf^2C_{D,w}\left(\lambda\frac{\ma}{\rho_\infty\Vinf}\right)
+  =\tfrac12 C_{D,w}\lambda\,\ma\Vinf
+  \;\Longrightarrow\;
+  \boxed{\Dnac=k\,\ma\,\Vinf},\quad k\equiv\tfrac12C_{D,w}\lambda .
+  \label{eq:dnac}
+\end{equation}
+Dimensionally, $[\,-\,][\mathrm{kg/s}][\mathrm{m/s}]=\mathrm{kg\,m/s^2}=\mathrm{N}$. The symbols $C_{D,w}$ and $\lambda$ are an explanatory reconstruction and are not Cumpsty's notation; $k$ is obtained empirically. As recorded in the project brief, Cumpsty (Section~7.6, p.~92) reports that
+\begin{equation}
+  k_{\mathrm{baseline}}=0.04
+  \label{eq:kbase}
+\end{equation}
+gives plausible estimates consistent with tests. It is adopted as a provisional baseline. $k$ is dimensionless, depends on fan and nacelle design, includes internal losses, is not a universal drag coefficient, and may vary with Mach number, Reynolds number, geometry and operating point. Its suitability for the group's engine is an outstanding decision (\cref{sec:assump}).
+
+\subsection{Effective thrust and specific thrust}
+Bare specific thrust is defined on the \emph{total} inlet air mass flow $\ma=\dot m_c(1+\BPR)$, not the core flow:
+\begin{equation}
+  X=\frac{\FNb}{\ma}\quad\Longleftrightarrow\quad\ma=\frac{\FNb}{X}.
+  \label{eq:xdef}
+\end{equation}
+For a separate-flow turbofan with unequal jet velocities, fuel mass addition and non-negligible nozzle pressure thrust, $X\neq V_j-\Vinf$; the thrust-to-mass-flow definition must be used, and any specific thrust reported by GasTurb must be checked against it. Substituting $\ma=\FNb/X$ into \cref{eq:dnac} and defining effective thrust as bare thrust less $\Dnac$:
+\begin{align}
+  \Dnac &= \frac{k\Vinf}{X}\,\FNb, \label{eq:dnacx}\\
+  \FNe &= \FNb-\Dnac=\FNb\left(1-\frac{k\Vinf}{X}\right), \label{eq:fneff}\\
+  \phi &\equiv\frac{\FNe}{\FNb}=1-\frac{k\Vinf}{X}, \label{eq:phi}\\
+  \Xeff &\equiv\frac{\FNe}{\ma}=X-k\Vinf. \label{eq:xeff}
+\end{align}
+\Cref{eq:fneff} is the general form of Cumpsty's Equation~7.6 (p.~92) \cite{cumpsty}; the remaining relations are supplementary. Cumpsty's numerical term $\SI{9.25}{\metre\per\second}$ is specific to his case and must not be hard-coded: $k\Vinf$ is calculated from the inputs. A positive-thrust solution requires
+\begin{equation}
+  0<\phi\le1\quad\Longleftrightarrow\quad X>k\Vinf,
+  \label{eq:phicond}
+\end{equation}
+and cases violating this must be rejected.
+
+\subsection{Effective TSFC}
+With $\TSFCb=\dot m_f/\FNb$ and $\TSFCe=\dot m_f/\FNe=\dot m_f/(\phi\FNb)$,
+\begin{equation}
+  \boxed{\TSFCe=\frac{\TSFCb}{1-k\Vinf/X}=\frac{\TSFCb}{\phi}},\qquad
+  \Delta\mathit{TSFC}_\%=100\left(\frac1\phi-1\right).
+  \label{eq:tsfceff}
+\end{equation}
+The correction compares fuel burn per unit \emph{useful} thrust; $\dot m_f$, the thermodynamic cycle and component efficiencies are unchanged. When the drag penalty is positive ($0<\phi<1$), the percentage TSFC increase $100(1/\phi-1)$ exceeds the percentage thrust loss $100(1-\phi)$, because the denominator also changes; both are zero when the drag correction is zero ($\phi=1$).
+
+\subsection{Required engine mass flow and fuel flow}
+For a required effective thrust $\FNr$, $\FNr=\dot m_{a,\mathrm{req}}X-k\dot m_{a,\mathrm{req}}\Vinf=\dot m_{a,\mathrm{req}}(X-k\Vinf)$, hence
+\begin{align}
+  \dot m_{a,\mathrm{bare}} &= \frac{\FNr}{X}, \label{eq:mbare}\\
+  \dot m_{a,\mathrm{req}} &= \frac{\FNr}{X-k\Vinf}=\frac{\FNr}{X\phi}, \label{eq:mreq}\\
+  F_{N,\mathrm{bare,req}} &= \FNr+\Dnac=\frac{\FNr}{\phi}, \label{eq:fbarereq}\\
+  \dot m_{f,\mathrm{req}} &= \TSFCe\,\FNr=\frac{\TSFCb\,\FNr}{\phi}=\TSFCb\,F_{N,\mathrm{bare,req}}. \label{eq:mfreq}
+\end{align}
+The last equality in \cref{eq:mfreq} is an independent arithmetic cross-check. These relations assume that specific thrust and bare TSFC are unchanged when the engine is resized at the design point (A05, A06); they are not a substitute for off-design analysis of a fixed-geometry engine.
+
+\subsection{Performance penalties and implications for fan diameter}
+\label{sec:pen}
+From \cref{eq:dnacx,eq:phi,eq:mreq}, $\dot m_{a,\mathrm{req}}/\dot m_{a,\mathrm{bare}}=1/\phi$, so
+\begin{equation}
+  \delta_F=\frac{\Dnac}{\FNb}=\frac{k\Vinf}{X}=1-\phi,\qquad
+  \Delta F_\%=100\,\delta_F,\qquad
+  \Delta\dot m_{a,\%}=\Delta\mathit{TSFC}_\%=100\left(\frac1\phi-1\right).
+  \label{eq:penalty}
+\end{equation}
+For fixed $\Vinf$ and $X$, $\delta_F$ is linear in $k$ but $\Delta\mathit{TSFC}_\%$ and $\Delta\dot m_{a,\%}$ are nonlinear in $k$ (\cref{sec:sens}). All penalties grow as $X$ falls. This interfaces with Task~1.10 as follows. The physical annulus area is $A_{\mathrm{annulus}}=\tfrac\pi4(d^2-d_h^2)=\tfrac{\pi d^2}{4}(1-\nu^2)$ and $\ma=\rho_2V_2A_{\mathrm{annulus}}$, so
+\begin{equation}
+  d=\sqrt{\frac{4\ma}{\pi\rho_2V_2(1-\nu^2)}}\;\Longrightarrow\;
+  \frac{d_{\mathrm{corr}}}{d_{\mathrm{bare}}}=\frac1{\sqrt\phi},
+  \label{eq:dratio}
+\end{equation}
+the ratio holding only for unchanged fan-face conditions and $\nu$. Final engine dimensions are set in Task~1.10.
+
+%% =================== 4 VERIFICATION ===================
+\section{Verification against textbook calculations}
+\label{sec:verif}
+Cumpsty's Exercises 7.2--7.5 (pp.~88--93, as cited in the project brief) provide a mathematical verification case. \emph{Verification} shows that the equations are evaluated correctly. It is not \emph{validation}: agreement with a textbook calculation is not independent experimental evidence that the model represents real nacelle drag, which remains outstanding.
+
+The reference conditions describe the textbook's illustrative aircraft, not the group's: $M_\infty=0.78$ at \SI{35000}{ft}, $\Vinf=\SI{231}{\metre\per\second}$, $\FNr=\SI{38.9}{\kilo\newton}$, $\OPR=45$, $T_{04}=\SI{1500}{\kelvin}$, $k=0.04$. As a consistency check, \cref{eq:vinf} with the ISA temperature at \SI{10668}{\metre} ($\SI{218.81}{\kelvin}$) gives $\SI{231.3}{\metre\per\second}$, within \SI{0.13}{\percent} of the textbook value.
+
+\begin{table}[H]
+\centering
+\caption{Reference engine cycle data (Exercise 7.2, p.~89, as supplied in the project brief).}
+\label{tab:refcycle}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\hdr{$\FPR$} & \hdr{$\BPR$} & \hdr{$X$ (m/s)} & \hdr{Bare SFC (\sfcunit)}\\
+\midrule
+1.4 & 13.8 & 91.8 & 12.18\\
+1.5 & 11.2 & 108.6 & 12.49\\
+1.6 & 9.4 & 123.9 & 12.77\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Worked example, $\FPR=1.5$.} With $k\Vinf=0.04\times231=\SI{9.24}{\metre\per\second}$, $X=\SI{108.6}{\metre\per\second}$, $\FNr=\SI{38900}{\newton}$ and $\TSFCb=\num{12.49}\,\sfcunit=\SI{1.249e-5}{\kilo\gram\per\newton\per\second}$ (\cref{eq:tsfcconv}), intermediate values are carried at higher precision than shown (\cref{tab:worked}).
+
+\begin{table}[H]
+\centering
+\caption{Worked example for $\FPR=1.5$, $k=0.04$.}
+\label{tab:worked}
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}L{5.6cm}L{6.4cm}r@{}}
+\toprule
+\hdr{Quantity (equation)} & \hdr{Calculation} & \hdr{Result}\\
+\midrule
+$\phi$ (\ref{eq:phi}) & $1-9.24/108.6=1-0.085083$ & 0.914917\\
+$\Xeff$ (\ref{eq:xeff}) & $108.6-9.24$ & \SI{99.36}{\metre\per\second}\\
+$\Delta F_\%$ (\ref{eq:penalty}) & $100\times0.085083$ & \SI{8.51}{\percent}\\
+$\dot m_{a,\mathrm{bare}}$ (\ref{eq:mbare}) & $38900/108.6$ & \SI{358.195}{\kilo\gram\per\second}\\
+$\dot m_{a,\mathrm{req}}$ (\ref{eq:mreq}) & $38900/99.36$ & \SI{391.506}{\kilo\gram\per\second}\\
+$\Dnac$ (\ref{eq:dnac}) & $0.04\times391.506\times231$ & \SI{3.618}{\kilo\newton}\\
+$F_{N,\mathrm{bare,req}}$ (\ref{eq:fbarereq}) & $38900/0.914917$; check $38900+3617.5$ & \SI{42.52}{\kilo\newton}\\
+$\TSFCe$ (\ref{eq:tsfceff}) & $12.49/0.914917$ & \num{13.6515}\,\sfcunit\\
+$\Delta\mathit{TSFC}_\%$ (\ref{eq:tsfceff}) & $100(1/0.914917-1)$ & \SI{9.30}{\percent}\\
+$\dot m_{f,\mathrm{req}}$ (\ref{eq:mfreq}) & $13.6515\times10^{-6}\times38900$; check $12.49\times10^{-6}\times42517.5=0.5310$ & \SI{0.5310}{\kilo\gram\per\second}\\
+$\Delta\dot m_{a,\%}$ (\ref{eq:penalty}) & $100(391.506/358.195-1)$ & \SI{9.30}{\percent}\\
+$d_{\mathrm{corr}}/d_{\mathrm{bare}}$ (\ref{eq:dratio}) & $1/\sqrt{0.914917}$ & 1.0455 (\SI{+4.55}{\percent})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Comparison with published answers.} \Cref{tab:compare} compares Cumpsty's published answers (Exercises 7.4 and 7.5, as supplied in the brief) with values calculated independently from \cref{tab:refcycle}.
+
+\begin{table}[H]
+\centering
+\caption{Published and independently calculated results ($k\Vinf=\SI{9.24}{\metre\per\second}$). Diff.\ is (calculated $-$ published)/published.}
+\label{tab:compare}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\hdr{$\dot m_{a,\mathrm{bare}}$ (kg/s)}} & \multicolumn{3}{c}{\hdr{$\dot m_{a,\mathrm{req}}$ (kg/s)}} & \multicolumn{3}{c}{\hdr{$\TSFCe$ (\sfcunit)}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+\hdr{$\FPR$} & Publ. & Calc. & Publ. & Calc. & Diff.\ (\%) & Publ. & Calc. & Diff.\ (\%)\\
+\midrule
+1.4 & 424 & 423.75 & 472 & 471.17 & \num{-0.18} & 13.55 & 13.543 & \num{-0.05} \\
+1.5 & 358 & 358.20 & 392 & 391.51 & \num{-0.13} & 13.65 & 13.652 & \num{0.01} \\
+1.6 & 314 & 313.96 & 339 & 339.26 & \num{0.08} & 13.80 & 13.799 & \num{-0.01} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All calculated values agree with the published answers to within \SI{0.83}{\kilo\gram\per\second} (\SI{0.18}{\percent}) in mass flow and \SI{0.05}{\percent} in SFC, consistent with rounding of the published values (whole kg/s; two decimal places for SFC). Cumpsty's Equation~7.6 uses a rounded $\SI{9.25}{\metre\per\second}$ rather than $0.04\times231=\SI{9.24}{\metre\per\second}$, which alone changes $\dot m_{a,\mathrm{req}}$ by only 0.03--0.06\,kg/s.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[vp,xlabel={$\FPR$},ylabel={TSFC (\sfcunit)},ymin=11,ymax=14.5,legend pos=south east]
+\addplot[navy,dashed,mark=square*,mark options={solid}] coordinates {(1.4,12.1800) (1.5,12.4900) (1.6,12.7700)};
+\addlegendentry{Bare}
+\addplot[lossred,dashed,mark=*,mark options={solid}] coordinates {(1.4,13.5432) (1.5,13.6515) (1.6,13.7991)};
+\addlegendentry{Effective, $k=0.04$}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[vp,xlabel={$\FPR$},ylabel={$\dot m_a$ for $\FNr$ (kg/s)},ymin=250,ymax=520,legend pos=north east]
+\addplot[navy,dashed,mark=square*,mark options={solid}] coordinates {(1.4,423.7473) (1.5,358.1952) (1.6,313.9629)};
+\addlegendentry{Without drag}
+\addplot[lossred,dashed,mark=*,mark options={solid}] coordinates {(1.4,471.1725) (1.5,391.5056) (1.6,339.2639)};
+\addlegendentry{With drag, $k=0.04$}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Left: bare and effective TSFC against $\FPR$. Right: required air mass flow for $\FNr=\SI{38.9}{\kilo\newton}$ with and without nacelle drag. Only the three textbook cases are plotted; dashed segments are guides to the eye, not additional cycle solutions.}
+\label{fig:verif}
+\end{figure}
+
+The effective TSFC curve is flatter than the bare curve: across the three cases bare TSFC rises by \num{0.59}\,\sfcunit\ but effective TSFC by only \num{0.256}\,\sfcunit, because drag penalises low-$X$ (low-$\FPR$) designs more heavily. Three points cannot identify a minimum and none is constructed. As recorded in the brief, Cumpsty (Sections~7.6--7.7) notes that nacelle drag alone does not give a clear minimum for his example.
+
+%% =================== 5 SENSITIVITY ===================
+\section{Preliminary sensitivity analysis}
+\label{sec:sens}
+The constant $k$ is varied over $0$, $0.02$, $0.04$ and $0.06$. The low and high values are illustrative sensitivity cases ($\pm\SI{50}{\percent}$ about the baseline), \emph{not} experimentally established bounds. \Cref{tab:sens,fig:sens} are an analytical parametric study of the textbook reference data ($\Vinf=\SI{231}{\metre\per\second}$, $\FNr=\SI{38.9}{\kilo\newton}$), not engine simulations; the sensitivity analysis for the group's engine belongs to Task~1.13.
+
+\begin{table}[H]
+\centering
+\caption{Effect of $k$ on the TSFC increase and required mass flow at the three textbook $\FPR$ cases.}
+\label{tab:sens}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{\hdr{$\Delta\mathit{TSFC}_\%$ (\%)}} & \multicolumn{3}{c}{\hdr{$\dot m_{a,\mathrm{req}}$ (kg/s)}}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\hdr{$k$} & 1.4 & 1.5 & 1.6 & 1.4 & 1.5 & 1.6\\
+\midrule
+0.00 & 0.00 & 0.00 & 0.00 & 423.7 & 358.2 & 314.0 \\
+0.02 & 5.30 & 4.44 & 3.87 & 446.2 & 374.1 & 326.1 \\
+0.04 & 11.19 & 9.30 & 8.06 & 471.2 & 391.5 & 339.3 \\
+0.06 & 17.78 & 14.63 & 12.60 & 499.1 & 410.6 & 353.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[vp,width=0.62\linewidth,height=5.4cm,xlabel={Fan pressure ratio $\FPR$},ylabel={Effective TSFC (\sfcunit)},ymin=11.5,ymax=15.5,legend pos=north west,legend columns=2]
+\addplot[navy,dotted,dashed,mark=square*,mark options={solid}] coordinates {(1.4,12.1800) (1.5,12.4900) (1.6,12.7700)};
+\addlegendentry{$k=0.00$}
+\addplot[gray!70!black,dashed,mark=triangle*,mark options={solid}] coordinates {(1.4,12.8255) (1.5,13.0450) (1.6,13.2646)};
+\addlegendentry{$k=0.02$}
+\addplot[navy,dashed,mark=*,mark options={solid}] coordinates {(1.4,13.5432) (1.5,13.6515) (1.6,13.7991)};
+\addlegendentry{$k=0.04$}
+\addplot[lossred,dashed,mark=diamond*,mark options={solid}] coordinates {(1.4,14.3460) (1.5,14.3172) (1.6,14.3784)};
+\addlegendentry{$k=0.06$}
+\end{axis}
+\end{tikzpicture}
+\caption{Effective TSFC against $\FPR$ for different $k$ ($k=0$ is the bare TSFC). Analytical study on textbook data; dashed lines are guides to the eye.}
+\label{fig:sens}
+\end{figure}
+
+At $\FPR=1.5$ the TSFC increase is \SI{4.44}{\percent}, \SI{9.30}{\percent} and \SI{14.63}{\percent} for $k=0.02$, $0.04$ and $0.06$: the response is nonlinear because $\phi$ appears in the denominator of \cref{eq:tsfceff}, and it is larger at lower $\FPR$ because $X$ is smaller. For $k\le0.04$ effective TSFC rises monotonically with $\FPR$ across the three cases. At $k=0.06$ the lowest value occurs at $\FPR=1.5$, but only by \num{0.029}\,\sfcunit\ (\SI{0.2}{\percent}) relative to $\FPR=1.4$. With three points, rounded inputs and an uncertain $k$, this does \emph{not} show that nacelle drag produces a clear optimum $\FPR$; it shows only that the ranking of nearby cases is sensitive to $k$.
+
+%% =================== 6 GASTURB INTEGRATION ===================
+\section{GasTurb integration}
+\label{sec:gt}
+The correction needs, for each candidate engine: $\FPR$ and $\BPR$; cruise Mach number and ambient temperature (or $\Vinf$); total inlet air mass flow; bare net thrust; bare TSFC or fuel flow; the adopted $k$; the effective thrust requirement; and the intake and bypass duct pressure losses already in the cycle model. The nacelle model does not itself compute $\FPR$, $\BPR$, temperatures, nozzle performance or efficiencies; these come from GasTurb or the wider cycle model.
+
+\paragraph{Procedure.} For each candidate $\FPR$ and $\BPR$ (\cref{fig:flow}), obtain $\FNb$, $\ma$ and $\dot m_f$ from GasTurb, compute $X$ (\cref{eq:xdef}) and apply the correction (\cref{eq:phi,eq:tsfceff}). The \emph{sizing and applicable feasibility constraints} are then evaluated for each candidate: required mass flow (\cref{eq:mreq}), fan and core diameter, turbine entry and compressor delivery temperatures, minimum rear compressor blade height, and the take-off and climb thrust requirements, which are defined in the wider coursework and not finalised here. Only after infeasible candidates are discarded is the $\BPR$ with the lowest $\TSFCe$ selected, and then the preferred $\FPR$: $\min_{\FPR,\BPR}\TSFCe$ over the feasible set. If resizing changes efficiencies or losses, the engine must be iterated rather than assuming constant $X$ and $\TSFCb$. Equal core and bypass jet velocities are \emph{not} imposed: the velocity ratio emerges from the cycle (the coursework suggests $V_{jc}/V_{jb}\approx1.2$ for a high-$\BPR$ engine as guidance only, and Cumpsty's $V_{jb}/V_{jc}\approx0.92$ in Section~7.8 is specific to his engine).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+  \node[n] (a) at (0,0) {Cruise conditions and $\FNr$ (Tasks 1.2, 1.7)};
+  \node[n] (b) at (4.0,0) {Select candidate $\FPR$ and $\BPR$};
+  \node[n] (c) at (8.0,0) {GasTurb: $\FNb$, $\ma$, $\dot m_f$; $X$, $\TSFCb$};
+  \node[n] (d) at (12.0,0) {Correction: $\phi=1-k\Vinf/X$, $\TSFCe=\TSFCb/\phi$};
+  \node[n] (e) at (12.0,-2.4) {Size: $\dot m_{a,\mathrm{req}}$, $d$; check constraints};
+  \node[n] (r) at (8.0,-2.4) {Record if feasible; discard if not};
+  \node[dec] (g) at (4.0,-2.4) {more candidates?};
+  \node[n] (h) at (0,-2.4) {Select feasible $\BPR$ then $\FPR$ with lowest $\TSFCe$};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e);
+  \draw[arr] (e)--(r); \draw[arr] (r)--(g);
+  \draw[arr] (g)--node[above,font=\scriptsize]{no}(h);
+  \draw[arr] (g)--node[right,font=\scriptsize]{yes}(b);
+\end{tikzpicture}
+\caption{Optimisation procedure with the nacelle correction applied to each GasTurb solution. Constraints are evaluated before the optimum candidate is selected.}
+\label{fig:flow}
+\end{figure}
+
+\paragraph{Double-counting of engine losses.} Cumpsty's $k$ includes intake losses, bypass duct losses and external drag, while GasTurb may already include intake and duct pressure losses. Applying the full $k=0.04$ to a loss-inclusive cycle may double-count them. Two conventions are possible. \emph{Convention A}: omit the relevant intake and duct losses from the reference cycle and apply the full correction. \emph{Convention B}: include the internal losses in GasTurb and apply only an independently justified external or residual installation correction; the full $k=0.04$ then cannot be read as an external drag coefficient, and a revised value needs evidence or calibration. No proportion may be arbitrarily subtracted from $k$. Neither convention has been selected by the group.
+
+\paragraph{Double-counting of aircraft drag.} For steady level cruise $L=W$, so
+\begin{equation}
+  D_{\mathrm{aircraft}}=\frac{W}{L/D},\qquad F_{\mathrm{req,engine}}=\frac{D_{\mathrm{aircraft}}}{N_e}.
+  \label{eq:acdrag}
+\end{equation}
+If the aircraft $L/D$ already includes nacelle drag, deducting $\Dnac$ again from engine thrust double-counts it. The group must state whether the thrust requirement is airframe-only or includes a baseline nacelle contribution; where appropriate, only the \emph{change} in nacelle drag relative to a baseline should be applied. This is separate from the internal-loss issue above.
+
+\paragraph{Off-design applicability and resizing.} The correction is a cruise design-point comparison tool. Since $\Dnac=k\ma\Vinf$ vanishes at $\Vinf=0$ although intake and duct losses persist at static take-off, a constant cruise-derived $k$ must not be applied across the flight envelope, and top-of-climb suitability must be assessed at its actual Mach number, altitude and engine operating point. Design-point resizing (\cref{eq:mreq}) rescales an engine at constant $X$; true off-design performance of a fixed-geometry engine must come from the engine model, not from resizing at each condition.
+
+%% =================== 7 COMPUTATIONAL IMPLEMENTATION ===================
+\section{Computational implementation and repository structure}
+\label{sec:comp}
+This section specifies behaviour only. \textbf{No Python code is written here and none of the software exists yet.} The mathematical module (\code{calculations.py}) must be independent of any graphical interface.
+
+\subsection{Units}
+All calculations use SI internally: N, m/s, kg/s, K, Pa, m and kg/(N$\cdot$s). The interface may display kN, ft, \sfcunit\ and percent. Since $\SI{1}{g}=\SI{e-3}{kg}$ and $\SI{1}{kN}=\SI{e3}{N}$,
+\begin{equation}
+  \mathit{TSFC}_{\mathrm{SI}}=10^{-6}\,\mathit{TSFC}_{\mathrm{g/(s\,kN)}},\qquad
+  \mathit{TSFC}_{\mathrm{g/(s\,kN)}}=10^{6}\,\mathit{TSFC}_{\mathrm{SI}}.
+  \label{eq:tsfcconv}
+\end{equation}
+
+\subsection{Inputs and calculation modes}
+\begin{table}[H]
+\centering
+\caption{Proposed input names (not existing code).}
+\label{tab:inputs}
+\footnotesize
+\begin{tabular}{@{}L{3.9cm}L{3.7cm}@{\hspace{4mm}}L{3.5cm}L{2.9cm}@{}}
+\toprule
+\hdr{Name} & \hdr{Description (unit)} & \hdr{Name} & \hdr{Description (unit)}\\
+\midrule
+\code{mach} & Flight Mach number (--) & \code{bare_tsfc} & Bare TSFC (kg/(N$\cdot$s))\\
+\code{ambient_temperature} & $T_\infty$ (K) & \code{fuel_mass_flow} & $\dot m_f$ (kg/s)\\
+\code{flight_velocity} & $\Vinf$ (m/s) & \code{drag_constant} & $k$ (--)\\
+\code{air_mass_flow} & Actual total $\ma$ (kg/s) & \code{required_effective_thrust} & $\FNr$ (N)\\
+\code{bare_net_thrust} & $\FNb$ (N) & \code{fan_pressure_ratio} & $\FPR$ (--)\\
+\code{specific_thrust} & $X$ (m/s) & \code{bypass_ratio} & $\BPR$ (--)\\
+\bottomrule
+\end{tabular}
+\end{table}
+The inputs are not independent. The software derives missing quantities where possible ($X$ from $\FNb$ and total $\ma$; $\TSFCb$ from $\dot m_f$ and $\FNb$; $\Vinf$ from Mach number and $T_\infty$) and must check redundant inputs for consistency rather than silently choosing between conflicting values. $\FPR$ and $\BPR$ are carried for labelling and optimisation bookkeeping only. Two modes are required, since actual and resized mass flow must not be confused (\cref{tab:modes}).
+
+\begin{table}[H]
+\centering
+\caption{Calculation modes.}
+\label{tab:modes}
+\small
+\begin{tabular}{@{}L{3.1cm}L{5.3cm}L{6.6cm}@{}}
+\toprule
+\hdr{Mode} & \hdr{Inputs} & \hdr{Outputs}\\
+\midrule
+\textbf{A}: evaluate an existing engine (no resizing) & Actual total $\ma$, $\FNb$, $\TSFCb$ or $\dot m_f$, $\Vinf$, $k$ & $\Dnac$, $\FNe$, $X$, $\Xeff$, $\TSFCe$, thrust penalty, TSFC increase\\
+\textbf{B}: size for a required effective thrust & $X$, $\TSFCb$, $\FNr$, $\Vinf$, $k$ & $\dot m_{a,\mathrm{bare}}$, $\dot m_{a,\mathrm{req}}$, $\Dnac$ at $\dot m_{a,\mathrm{req}}$, $F_{N,\mathrm{bare,req}}$, $\TSFCe$, $\dot m_{f,\mathrm{req}}$, $\Delta\dot m_{a,\%}$, $d_{\mathrm{corr}}/d_{\mathrm{bare}}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proposed functions}
+These names are proposed interfaces, not implemented functions. Each implements only the cited equations.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{6.4cm}L{6.4cm}L{1.8cm}@{}}
+\caption{Proposed calculation functions.}\label{tab:funcs}\\
+\toprule
+\hdr{Function} & \hdr{Inputs $\rightarrow$ outputs} & \hdr{Eq.}\\
+\midrule\endfirsthead
+\toprule
+\hdr{Function} & \hdr{Inputs $\rightarrow$ outputs} & \hdr{Eq.}\\
+\midrule\endhead
+\bottomrule\endlastfoot
+\code{calculate_flight_velocity()} & $M_\infty$, $T_\infty$ $\rightarrow$ $\Vinf$ & \ref{eq:vinf}\\
+\code{calculate_specific_thrust()} & $\FNb$, total $\ma$ $\rightarrow$ $X$ & \ref{eq:xdef}\\
+\code{calculate_nacelle_drag()} & $k$, $\ma$, $\Vinf$ $\rightarrow$ $\Dnac$ & \ref{eq:dnac}\\
+\code{calculate_thrust_correction_factor()} & $k$, $\Vinf$, $X$ $\rightarrow$ $\phi$ & \ref{eq:phi}\\
+\code{calculate_effective_thrust()} & $\FNb$, $\phi$ $\rightarrow$ $\FNe$ & \ref{eq:fneff}\\
+\code{calculate_effective_specific_thrust()} & $X$, $k$, $\Vinf$ $\rightarrow$ $\Xeff$ & \ref{eq:xeff}\\
+\code{calculate_effective_tsfc()} & $\TSFCb$, $\phi$ $\rightarrow$ $\TSFCe$ & \ref{eq:tsfceff}\\
+\code{calculate_thrust_penalty()} & $\phi$ (or $k$, $\Vinf$, $X$) $\rightarrow$ $\delta_F$, $\Delta F_\%$ & \ref{eq:penalty}\\
+\code{calculate_tsfc_increase()} & $\phi$, $\TSFCb>0$ $\rightarrow$ $\Delta\mathit{TSFC}_\%$ & \ref{eq:tsfceff}\\
+\code{calculate_required_bare_mass_flow()} & $\FNr$, $X$ $\rightarrow$ $\dot m_{a,\mathrm{bare}}$ & \ref{eq:mbare}\\
+\code{calculate_required_corrected_mass_flow()} & $\FNr$, $X$, $k$, $\Vinf$ $\rightarrow$ $\dot m_{a,\mathrm{req}}$ & \ref{eq:mreq}\\
+\code{calculate_required_bare_thrust()} & $\FNr$, $\phi$ $\rightarrow$ $F_{N,\mathrm{bare,req}}$ & \ref{eq:fbarereq}\\
+\code{calculate_required_fuel_flow()} & $\TSFCe$, $\FNr$ $\rightarrow$ $\dot m_{f,\mathrm{req}}$ & \ref{eq:mfreq}\\
+\code{calculate_mass_flow_increase()} & $\phi$ $\rightarrow$ $\Delta\dot m_{a,\%}$ & \ref{eq:penalty}\\
+\code{calculate_fan_diameter_ratio()} & $\phi$ $\rightarrow$ $d_{\mathrm{corr}}/d_{\mathrm{bare}}$ & \ref{eq:dratio}\\
+\code{evaluate_existing_engine()} & Mode A driver & \ref{eq:dnac}--\ref{eq:tsfceff}\\
+\code{size_engine_for_required_thrust()} & Mode B driver; assumes constant $X$, $\TSFCb$ & \ref{eq:mbare}--\ref{eq:dratio}\\
+\end{longtable}}
+
+\subsection{Input validation and testing}
+The implementation must enforce
+\begin{equation}
+  \ma>0,\ \FNb>0,\ \FNr>0,\ X>0,\ k\ge0,\ \Vinf\ge0,\ \TSFCb\ge0,\ T_\infty>0,\ X-k\Vinf>0,
+  \label{eq:validation}
+\end{equation}
+and all inputs must be finite. When a percentage TSFC increase is reported, $\TSFCb>0$ is required: the increase is defined relative to $\TSFCb$ and is undefined for zero baseline fuel consumption, so it must then be reported as undefined (not as zero or infinity). Invalid or inconsistent inputs raise descriptive errors. Mathematical validity is distinguished from physical applicability: for example $\Vinf=0$ is mathematically valid but must raise an applicability warning (\cref{sec:gt}).
+
+\emph{Unit tests} (\code{tests/}) cover: each governing equation; unit conversions (\cref{eq:tsfcconv}); the zero-drag limit ($k=0\Rightarrow\phi=1$); the $\Vinf=0$ limit; negative and non-finite inputs; non-positive $X-k\Vinf$; consistency of alternative paths (for example the two forms of \cref{eq:mfreq}); and redundant-input consistency. \emph{Functional verification tests} (\code{functional_tests/}) reproduce the Exercise 7.4--7.5 cases of \cref{tab:compare}. High-precision calculated benchmarks are kept separate from rounded textbook answers and given appropriate tolerances: for example $\SI{1}{\kilo\gram\per\second}$ against the whole-number published mass flows (the largest difference in \cref{tab:compare} is \SI{0.83}{\kilo\gram\per\second}), and far tighter floating-point tolerances for direct equation tests. The software must not be described as verified until the tests have been executed.
+
+\subsection{Repository structure}
+The structure below (repository name \texttt{Nacelle-Drag-Method}) is proposed; none of these files exists yet.
+
+\begin{center}
+\begin{minipage}{0.60\textwidth}
+{\footnotesize
+\begin{verbatim}
+Nacelle-Drag-Method/
+|-- data/
+|   |-- cumpsty_reference.csv
+|   +-- gasturb_results.csv
+|-- functional_tests/
+|   +-- test_cumpsty_verification.py
+|-- images/
+|-- tests/
+|   |-- test_calculations.py
+|   +-- test_input_validation.py
+|-- .gitignore
+|-- DERIVATIONS.md
+|-- DERIVATIONS.tex
+|-- README.md
+|-- calculations.py
+|-- gui.py
+|-- main.py
+|-- requirements.txt
++-- variables.py
+\end{verbatim}}
+\end{minipage}
+\end{center}
+
+\begin{description}[leftmargin=0.4cm,itemsep=1pt,font=\footnotesize\bfseries]
+\footnotesize
+  \item[\code{calculations.py}] The functions of \cref{tab:funcs}. Independent of the GUI; no hard-coded aircraft conditions; SI units internally; importable by the optimisation code; docstrings, type hints and input validation; implements only documented equations.
+  \item[\code{variables.py}] Constants, defaults and display-unit settings. $k=0.04$ is a configurable default; textbook reference conditions are kept distinct from the group's aircraft conditions.
+  \item[\code{gui.py}, \code{main.py}] Interface and entry point only: Mode A and B, input editing, results, sweeps and plots, import and export. The GUI calls \code{calculations.py} and duplicates no mathematics.
+  \item[\code{tests/}, \code{functional_tests/}] Unit tests, and the Exercise 7.4--7.5 verification of \cref{tab:compare}.
+  \item[\code{data/}] \code{cumpsty_reference.csv}: textbook reference cases. \code{gasturb_results.csv}: placeholder for future cycle results; its contents must not be invented.
+  \item[\code{DERIVATIONS.tex}, \code{DERIVATIONS.md}] This document, and a machine-readable Markdown version of the mathematics and requirements for Codex, kept consistent with it.
+  \item[\code{README.md}, \code{requirements.txt}, \code{.gitignore}, \code{images/}] Overview, installation and limitations; dependencies added only when needed; exclusion of caches, virtual environments and build artefacts; generated plots and diagrams.
+\end{description}
+
+%% =================== 8 ASSUMPTIONS ===================
+\section{Assumptions, limitations and outstanding decisions}
+\label{sec:assump}
+{\footnotesize
+\begin{longtable}{@{}lL{4.2cm}L{7.4cm}l@{}}
+\caption{Assumptions, limitations and outstanding decisions. ``Open'' items must be resolved before integration.}\label{tab:assump}\\
+\toprule
+\hdr{ID} & \hdr{Item} & \hdr{Implication and action} & \hdr{Status}\\
+\midrule\endfirsthead
+\toprule
+\hdr{ID} & \hdr{Item} & \hdr{Implication and action} & \hdr{Status}\\
+\midrule\endhead
+\bottomrule\endlastfoot
+A01 & Steady cruise design point & Transients excluded. & Assumed\\
+A02 & Geometrically similar nacelles & $A_w\propto A_{\mathrm{fan}}$; a different nacelle shape at low $\FPR$ would mis-estimate drag. Compare with comparable engines. & Assumed\\
+A03 & Fixed $k$ for a comparison & Geometry, Reynolds and Mach effects unresolved. Vary in Task~1.13. & Assumed\\
+A04 & Baseline $k=0.04$ & Textbook estimate. At fixed $\Vinf$ and $X$ the fractional thrust penalty $\delta_F=k\Vinf/X$ is linear in $k$, whereas the TSFC and mass-flow penalties $100[1/(1-k\Vinf/X)-1]$ are nonlinear (\cref{sec:sens}). Suitability for the group's engine needs independent evidence. & Open\\
+A05, A06 & Constant $X$ and $\TSFCb$ when resizing & Enable closed-form mass and fuel flow; re-evaluate with GasTurb after resizing. & Assumed\\
+A07 & Lumped external drag and internal losses & Risk of double-counting with GasTurb losses; select Convention A or B (\cref{sec:gt}). Intake recovery and bypass duct loss assumptions pending cycle configuration. & Open\\
+A08 & Aircraft $L/D$ accounting & Risk of double-counting nacelle drag in the thrust requirement; agree a consistent force balance (\cref{sec:gt}). & Open\\
+A09 & Engine weight excluded & Cumpsty (Section~7.7) uses $W_{\mathrm{engine}}\propto d^{2.4}$ and finds a clearer optimum $\FPR$ when weight is included. Weight is not modelled here, so minimum $\TSFCe$ need not minimise mission fuel burn. Not implemented unless requested. & Limitation\\
+A10, A11 & No interference or nacelle geometry & Installation performance may differ; external drag cannot yet be independently estimated. Revisit after Task~1.10. & Limitation\\
+A12 & Cruise-derived correction & Limited off-design applicability; use the engine model for off-design (\cref{sec:gt}). & Limitation\\
+A13 & No independent validation & Textbook agreement is verification only; a literature search for nacelle drag data is needed. & Open\\
+A14 & Unequal jet velocities allowed & Use the general definition of $X$ (\cref{eq:xdef}). & Assumed\\
+D01 & Aircraft Mach number, altitude, required cruise thrust & From Tasks 1.2 and 1.7. & Pending\\
+D02 & Engine architecture; final mass flow and dimensions & From Tasks 1.3, 1.9 and 1.10; no values invented here. & Pending\\
+D03 & External-only coefficient; justified range of $k$ & Needs supporting evidence and literature review. & Open\\
+\end{longtable}}
+
+%% =================== REFERENCES ===================
+\begin{thebibliography}{9}
+\bibitem{cumpsty} N.~Cumpsty and A.~Heyes, \emph{Jet Propulsion: A Simple Guide to the Aerodynamic and Thermodynamic Design and Performance of Jet Engines}. Edition, publisher and year: \textbf{to be confirmed from the physical copy}. Chapter~7, pp.~82--98: Sections 7.1, 7.4--7.8 (Section~7.6, pp.~91--93; Equation~7.6, p.~92; Section~7.7, pp.~93--95; Section~7.8, pp.~96--97), Exercises 7.2--7.5 (pp.~88--93). \emph{Source verification:} the principal nacelle drag equations, the empirical constant $k=0.04$ and the reference exercise values used here were cross-checked against photographs of Chapter~7 (pp.~82--98) in a separate technical review. The edition, publisher and publication year have not yet been supplied and remain to be confirmed.
+\bibitem{cw1} Imperial College London, \emph{Aircraft Engine Technology, Coursework Task 1}, 2026--2027 (recommended design process; guidance on nacelle drag, $\FPR$ and unequal core and bypass jet velocities).
+\bibitem{brief} Imperial College London, \emph{AET Coursework Briefing Session}, November 2026 (slide~22: role of nacelle drag in selecting the optimum $\FPR$).
+\end{thebibliography}
+
+\end{document}
